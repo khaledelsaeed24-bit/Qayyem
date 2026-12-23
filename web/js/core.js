@@ -2,6 +2,8 @@
 // الأدوات المشتركة: المساعدات، الأيقونات، المظهر، وطلبات الـ API.
 
 const $ = (s, r = document) => r.querySelector(s);
+// بناخد نسخة من الـ template اللي في index.html
+const TPL = id => document.getElementById(id).content.cloneNode(true);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // المدن والصفات (نفس اللي في الباك إند)
@@ -39,7 +41,7 @@ const ICON = {
 };
 
 // المظهر (فاتح / غامق)
-const theme = localStorage.getItem("wg_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const theme = localStorage.getItem("wg_theme") || "light";
 document.documentElement.dataset.theme = theme;
 function toggleTheme() {
   const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";

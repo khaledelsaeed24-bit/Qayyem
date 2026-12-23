@@ -14,8 +14,6 @@ pages.profile = async () => {
   S.user = me;
   const picked = [];
 
-  const cityOptions = S.meta.cities.map(c => `<option value="${c.id}" ${c.id === me.city ? "selected" : ""}>${esc(c.name)}</option>`).join("");
-
   // شكل قايمة الإشعارات (بنستخدمها أول مرة وبعد كل "تم القراءة")
   const notesHtml = (list) => list.length
     ? list.map(n => `
@@ -26,40 +24,15 @@ pages.profile = async () => {
       </div>`).join("")
     : `<p class="mute">مفيش إشعارات لسه.</p>`;
 
-  mount(shell("#/profile", `
-  <div class="card row" style="gap:14px">
-    <span class="av" style="width:56px;height:56px;font-size:1.4rem">${esc(me.username[0].toUpperCase())}</span>
-    <div style="flex:1"><h2>${esc(me.username)}</h2><div class="mute">${esc(cityName(me.city))}</div></div>
-    <button class="btn ghost" id="lo">خروج</button>
-  </div>
-
-  <div class="card" style="margin-top:14px">
-    <h2 style="font-size:1.05rem;margin-bottom:10px">تغيير الباسورد</h2>
-    <div class="field"><label for="op">الباسورد القديم</label><input class="in" id="op" type="password" autocomplete="current-password"></div>
-    <div class="field"><label for="np">الباسورد الجديد</label><input class="in" id="np" type="password" autocomplete="new-password"></div>
-    <div class="err" id="pe" role="alert"></div>
-    <button class="btn" id="pw">تغيير الباسورد</button>
-  </div>
-
-  <div class="card" style="margin-top:14px">
-    <h2 style="font-size:1.05rem;margin-bottom:10px">أضف مكان</h2>
-    <div class="field"><label for="an">اسم المكان</label><input class="in" id="an" placeholder="مثال: كشري التحرير"></div>
-    <div class="fgrid">
-      <div class="field"><label for="at">النوع</label><select class="in" id="at"><option value="restaurant">مطعم</option><option value="cafe">كافيه</option></select></div>
-      <div class="field"><label for="ac">المدينة</label><select class="in" id="ac">${cityOptions}</select></div>
-    </div>
-    <div class="field"><label for="aa">العنوان</label><input class="in" id="aa" placeholder="الشارع والحي"></div>
-    <div class="field"><label for="am">لينك خرائط جوجل</label><input class="in" id="am" dir="ltr" placeholder="https://maps.google.com/..."></div>
-    <div class="field"><label for="ai">لينك صورة المكان</label><input class="in" id="ai" dir="ltr" placeholder="https://..."></div>
-    <div class="field"><label>الصفات</label><div class="chips wrap" id="atg">${S.meta.tags.map(t => `<button type="button" class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>
-    <div class="err" id="ae" role="alert"></div>
-    <button class="btn" id="add">أضف المكان</button>
-  </div>
-
-  <div class="card" style="margin-top:14px">
-    <h2 style="font-size:1.05rem;margin-bottom:6px">إشعاراتي (<span id="ncount">${notes.filter(n => !n.is_read).length}</span> جديد)</h2>
-    <div id="nt">${notesHtml(notes)}</div>
-  </div>`));
+  const node = TPL("tpl-profile");
+  node.querySelector('[data-fill="avatar"]').textContent = me.username[0].toUpperCase();
+  node.querySelector('[data-fill="username"]').textContent = me.username;
+  node.querySelector('[data-fill="city"]').textContent = cityName(me.city);
+  node.querySelector("#ac").innerHTML = S.meta.cities.map(c => `<option value="${c.id}" ${c.id === me.city ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+  node.querySelector("#atg").innerHTML = S.meta.tags.map(t => `<button type="button" class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  node.querySelector("#ncount").textContent = notes.filter(n => !n.is_read).length;
+  node.querySelector("#nt").innerHTML = notesHtml(notes);
+  mount(shell("#/profile", node));
 
   $("#lo").onclick = () => logout();
 

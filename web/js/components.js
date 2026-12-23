@@ -1,20 +1,30 @@
 "use strict";
 // الهيكل المشترك: القايمة، كارت المكان، وحالات فاضية.
 
-const NAV = [["#/", "الرئيسية", ICON.home], ["#/trending", "التريند", ICON.fire], ["#/search", "بحث", ICON.search], ["#/profile", "حسابي", ICON.user]];
-
+// بنجهّز الهيكل من الـ template اللي في index.html، وبنعلّم على الصفحة الحالية
 function shell(route, inner) {
-  const nav = (cls) => NAV.map(([href, title, icon]) => `<a href="${href}" class="${href === route ? "on" : ""}"${href === route ? ' aria-current="page"' : ""}>${cls ? `<b>${icon}</b>` : ""}${title}</a>`).join("");
-  return `<div class="shell"><header class="top"><div class="top-in">
-    <a class="logo" href="#/"><i>${ICON.pin}</i>قيم</a>
-    <nav class="nav-d" aria-label="التنقل">${nav(false)}</nav>
-    <div class="tools"><button class="iconbtn" id="themeBtn" aria-label="تغيير المظهر">${ICON.theme}</button></div>
-  </div></header><main>${inner}</main>
-  <nav class="bottom" aria-label="التنقل السفلي">${nav(true)}</nav></div>`;
+  const root = TPL("tpl-shell").firstElementChild;
+  root.querySelectorAll(".nav-d a, .bottom a").forEach(a => {
+    if (a.getAttribute("href") === route) {
+      a.classList.add("on");
+      a.setAttribute("aria-current", "page");
+    }
+  });
+  const main = root.querySelector("main");
+  if (typeof inner === "string") {
+    const box = document.createElement("div");
+    box.innerHTML = inner;
+    while (box.firstChild) main.append(box.firstChild);
+  } else if (inner) {
+    main.append(inner);
+  }
+  return root;
 }
 
-function mount(html) {
-  $("#app").innerHTML = html;
+function mount(node) {
+  const app = $("#app");
+  if (typeof node === "string") app.innerHTML = node;
+  else app.replaceChildren(node);
   const btn = $("#themeBtn");
   if (btn) btn.onclick = toggleTheme;
   window.scrollTo(0, 0);
@@ -25,8 +35,9 @@ function mount(html) {
   }
 }
 
+// أزرار المدن، وبتتحط جوه #cc
 function cityChips(active, attr = "data-city") {
-  return `<div class="chips" id="cc" role="tablist" aria-label="المدينة">${S.meta.cities.map(c => `<button class="chip ${c.id === active ? "on" : ""}" ${attr}="${c.id}">${esc(c.name)}</button>`).join("")}</div>`;
+  return S.meta.cities.map(c => `<button class="chip ${c.id === active ? "on" : ""}" ${attr}="${c.id}">${esc(c.name)}</button>`).join("");
 }
 
 const IMGERR = "this.onerror=null;(this.closest('.pc')||this.closest('.li')||this).remove()";

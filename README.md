@@ -1,145 +1,38 @@
-# قيم - النسخة 17
+# QAYYEM
 
-موقع صغير لتقييم المطاعم والكافيهات في مدن مصر.
-باك إند بسيط بـ FastAPI + SQLite، والواجهة HTML/CSS/JavaScript عادي.
+Backend: FastAPI + SQLite. Frontend: HTML, CSS, JavaScript.
 
-## التشغيل
+موقع لتقييم المطاعم والكافيهات في مدن مصر.
 
-1. فك الضغط في أي فولدر.
-2. دوس دبل كليك على `run.bat`.
-3. افتح `http://localhost:8000`.
 
-أول مرة بس `run.bat` بيعمل بيئة بايثون وينزّل مكتبتين (fastapi و uvicorn)، وبيسألك على مفتاح Scrappa،
-وبعدها لو الداتابيز فاضية بيملاها بأماكن حقيقية من خرائط جوجل (كريدتين بالكتير)، وبعد كده بيفتح الموقع.
-بعد كده كل تشغيل بيدخل على الموقع على طول.
+البحث في خرائط جوجل محتاج مفتاح Scrappa في ملف `scrappa.key.txt` ( تمت اضافه مفتاح للاختبار ) 
+من غير مفتاح، الموقع شغال عادي والبحث بيدور في الأماكن المحفوظة في داتابيز بس.
 
-ملف الداتابيز `qayyem.db` بيتعمل لوحده أول تشغيل، واسمه الكامل بيطبع في الكونسول.
-(لو عندك `qayyem15.db` من نسخة قديمة وعايز بياناتك تفضل، غيّر اسمه لـ `qayyem.db`.)
-لو عايز تبدأ من داتابيز فاضية: اقفل البرنامج، وامسح ملف `qayyem.db`.
 
-لو النافذة قفلت بسرعة ومشفتش الخطأ: افتح ملف `run-log.txt` اللي جنب `run.bat`، فيه آخر خطوة وصلها.
 
-### لو حصلت مشكلة
+## How to run?
 
-| المشكلة | الحل |
-| --- | --- |
-| النافذة بتقفل على طول | افتح `run-log.txt`، وشوف آخر سطر. لو مكتوب `libraries: ok` يبقى المشكلة في تشغيل السيرفر |
-| `address already in use` | فيه نافذة تانية شغالة على نفس البورت 8000، اقفلها وجرّب تاني |
-| `Python 3 is not installed` | نزّل بايثون من python.org، وعند التنصيب علّم على «Add python.exe to PATH» |
-| الموقع فتح بس مفيش نتايج من جوجل | مفيش مفتاح Scrappa، شوف تحت |
+Requires Python 3.10+. From the project folder in CMD:
 
-### تشغيل يدوي (من غير `run.bat`)
-
-من داخل فولدر المشروع، 3 أوامر:
-
-```
+```bat
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 python -m uvicorn app.main:app --port 8000
 ```
 
-وبعدين افتح `http://localhost:8000`.
+## Screenshots
+![Home page](docs/screenshots/01-home.png)
+Home: top-rated places in the selected city, with city and type filters.
 
-## ملا الداتابيز بأماكن حقيقية (اختياري)
+![Browse with filters](docs/screenshots/02-browse-filters.png)
+Browse: the filter panel - city, type and tags - over the stored places.
 
-فيه ملف اسمه `seed_places.py` لوحده، مش جزء من كود الموقع، شغلته الوحيدة إنه يملا الداتابيز.
+![Place page](docs/screenshots/03-place.png)
+Place page: photo, address, Google rating and the review form.
 
-- `run.bat` بيشغّله تلقائي أول مرة لو جدول `place` فاضي، وبس.
-- أو شغّله بنفسك من فولدر المشروع:
+![Account page](docs/screenshots/04-account.png)
+Account: profile, password change, adding a place, and notifications.
 
-```
-python seed_places.py --all           # كل مدن الموقع اللي لسه فاضية، ويقولك الكريدت الأول
-python seed_places.py                 # المدن اللي في أول الملف
-python seed_places.py mansoura cairo  # مدن تانية بالكود بتاعها
-python seed_places.py --if-empty      # يملا بس لو الداتابيز فاضية
-python seed_places.py --refresh       # يجيب تاني لمدن فيها أماكن، ويحدّث عدد تقييمات جوجل
-```
-
-كل كلمة بحث = كريدت واحدة في Scrappa. الافتراضي كلمتين (مطاعم وكافيهات) × مدينة واحدة = كريدتين.
-
-`--all` بيملا كل مدن الموقع (20 مدينة في `CITIES`)، وبيسيب أي مدينة فيها أماكن خلاص،
-وبيطبع قبل أي نداء: كام مدينة هيتجاب وكام كريدت هيصرف بالظبط. أول مرة على داتابيز فاضية
-يعني 2 × 20 = 40 كريدت. `--all --refresh` بيعيد الجلب لكل المدن حتى اللي فيها أماكن.
-عايز تغيّر المدن أو الكلمات؟ عدّل `CITIES_TO_FILL` و `QUERIES` في أول الملف.
-عايز تقفله خالص؟ خلي `CITIES_TO_FILL = []`.
-
-السكربت بيكتب في `place` و `place_tag` بس، وبيستخدم نفس الفلاتر بتاعة بحث الموقع
-(في مصر، جوه حوالي 45 كم، مطعم أو كافيه، وعنده صورة حقيقية)، ومفيش أي ريفيوهات جوجل.
-ولو المدينة فيها أماكن خلاص، مش بيصرف عليها كريدت (إلا مع `--refresh`).
-
-## مفتاح Scrappa (البحث في خرائط جوجل)
-
-البحث في خرائط جوجل محتاج مفتاح Scrappa. فيه طريقتين:
-
-1. أول تشغيل `run.bat` بيسألك عن المفتاح، وبيحفظه في ملف `scrappa.key.txt` جنب `run.bat`.
-2. أو تحط المفتاح في متغير بيئة اسمه `SCRAPPA_API_KEY` (المتغير ده بياخد الأولوية).
-
-لو مفيش مفتاح، الموقع بيفضل شغال عادي، والبحث بيدوّر في الأماكن المحفوظة بس.
-
-كل نداء لـ Scrappa بـ كريدت واحدة، فبنستخدمه بحساب:
-
-- البحث بيدوّر في الداتابيز الأول.
-- لو الكلمة مش موجودة بالظبط، وباين إنه عايز نوع معين («مطاعم» أو «كافيهات»)، بنجيب النوع ده من نفس المدينة.
-- لو مفيش نتايج، أو المستخدم دوس «بحث في خرائط جوجل»، بنعمل نداء واحد لـ Scrappa،
-  وبنحفظ اللي ينفع بس (في مصر، جوه حوالي 45 كم من المدينة، مطعم أو كافيه، وعنده صورة حقيقية)،
-  وبعدها بنعرض النتايج من الداتابيز.
-- نفس كلمة البحث مش بتتصرف عليها كريدت تاني في نفس تشغيل البرنامج.
-- المكان اللي اتحفظ مش بيتحفظ تاني لو بحثت عنه كمان مرة.
-
-## الجداول (زي الـ ERD)
-
-| الجدول | الأعمدة |
-| --- | --- |
-| user | id, username, password, city |
-| place | id, name, type, city, address, maps_url, image, rating, google_reviews, added_by |
-| review | id, user_id, place_id, stars, comment |
-| tag | id, name |
-| place_tag | place_id, tag_id |
-| notification | id, user_id, place_id, message, is_read |
-
-## الدوال (24 دالة)
-
-`app/main.py` (22 دالة): db, init_db, hash_password, current_user, login_required, place_dict,
-signup, login, change_password, me, guess_type, find_places, search_places, google_places, search,
-get_trending, place_detail, add_place, add_review, notifications, mark_as_read, spa.
-
-`app/scrappa.py` (دالتين): key, call.
-
-## الراوتات
-
-| الراوت | الدالة |
-| --- | --- |
-| POST /api/signup | signup |
-| POST /api/login | login |
-| POST /api/change-password | change_password |
-| GET /api/me | me |
-| GET /api/places | search |
-| GET /api/trending | get_trending |
-| GET /api/places/{id} | place_detail |
-| POST /api/places | add_place |
-| POST /api/places/{id}/reviews | add_review |
-| GET /api/notifications | notifications |
-| POST /api/notifications/{id}/read | mark_as_read |
-
-## الملفات
-
-| الملف | إيه فيه |
-| --- | --- |
-| `run.bat` | بيجهّز المكتبات أول مرة، بيسأل على المفتاح، بيملا الداتابيز لو فاضية، وبيشغّل السيرفر |
-| `seed_places.py` | سكربت لوحده بيملا الداتابيز بأماكن حقيقية من جوجل (مش جزء من الموقع) |
-| `requirements.txt` | مكتبتين بس: fastapi و uvicorn |
-| `app/main.py` | كل الدوال (22) |
-| `app/scrappa.py` | دالتين للنداء على Scrappa |
-| `web/` | صفحات الموقع (HTML + CSS + JS) |
-
-## ملاحظات
-
-- الباسورد بيتخزن مشفّر بـ sha256، مش نص عادي.
-- التوكن اللي بيرجع من تسجيل الدخول هو رقم المستخدم، لأن المشروع ديمو للعرض.
-- تقييم المكان = متوسط نجوم ريفيوهات قيم. المكان الجديد بيبدأ بتقييم 0 لحد أول تقييم.
-- لما حد يقيّم مكان، كل المستخدمين اللي في نفس مدينة المكان بيجيلهم إشعار.
-- الأماكن اللي بتيجي من جوجل بتتحفظ بـ `added_by` فاضي، وبصورة واحدة (عمود `image`).
-- عمود `google_reviews` فيه عدد تقييمات المكان على جوجل وقت ما اتجاب. الكارت وصفحة المكان بيعرضوا
-  عدد تقييمات قيم لو موجودة، ولو مفيش بيعرضوا «عدد تقييمات جوجل». النجوم بتفضل تقييم جوجل
-  لحد أول ريفيو في قيم، وبعدها تبقى متوسط ريفيوهات قيم.
-- لو الداتابيز قديمة (من نسخة 18 أو قبلها)، العمود بيتضاف لوحده أول تشغيل، ومفيش أي بيانات بتتمسح.
-- مفيش ريفيوهات جوجل ولا جداول زيادة، عشان الجداول تفضل زي الـ ERD بالحرف.
+![Search](docs/screenshots/05-search.png)
+Search: results for a keyword from the stored places.

@@ -14,34 +14,38 @@ pages.place = async (qs, id) => {
   let chosen = place.my_review ? place.my_review.stars : 0;
 
   const draw = () => {
-    const reviewForm = S.token
-      ? `<div class="stars" id="st" role="radiogroup" aria-label="التقييم">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${n <= chosen ? "on" : ""}" aria-label="${n} نجوم">${ICON.starL}</button>`).join("")}</div>
-         <div class="field"><textarea class="in" id="tx" rows="3" maxlength="600" placeholder="احكي تجربتك (اختياري)">${esc(place.my_review ? place.my_review.comment : "")}</textarea></div>
-         <div class="err" id="e" role="alert"></div>
-         <button class="btn" id="sv">${place.my_review ? "تعديل التقييم" : "نشر التقييم"}</button>`
-      : `<p class="mute" style="margin-bottom:10px">سجّل دخول عشان تقيّم.</p><a class="btn" href="#/login">تسجيل الدخول</a>`;
+    const node = TPL("tpl-place");
+    node.querySelector('[data-fill="gmain"]').innerHTML = place.image
+      ? `<img alt="${esc(place.name)}" src="${esc(place.image)}" onerror="${IMGERR}">`
+      : `<span class="ph-empty">${ICON.pin}</span>`;
+    node.querySelector('[data-fill="kind"]').textContent = `${place.type_ar} · ${place.city_ar}`;
+    node.querySelector('[data-fill="name"]').textContent = place.name;
+    node.querySelector('[data-fill="address"]').textContent = place.address;
+    node.querySelector('[data-fill="rating"]').innerHTML = `${rt(place)}<span class="mute">${reviewCount(place)}</span>`;
+    node.querySelector('[data-fill="tags"]').innerHTML = place.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("");
+    node.querySelector('[data-fill="actions"]').innerHTML = `${place.maps_url ? `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(place.maps_url)}">${ICON.pin}افتح في خرائط جوجل</a>` : ""}<button class="btn ghost" id="sh">${ICON.edit}مشاركة</button>`;
+    node.querySelector('[data-fill="formtitle"]').textContent = place.my_review ? "تقييمك" : "أضف تقييمك";
+    node.querySelector('[data-fill="revcount"]').textContent = place.review_list.length;
+
+    if (S.token) {
+      node.querySelector("#guestmsg").remove();
+      node.querySelector("#guestlogin").remove();
+      node.querySelector("#tx").value = place.my_review ? place.my_review.comment : "";
+      node.querySelectorAll("#st button").forEach(b => b.classList.toggle("on", Number(b.dataset.n) <= chosen));
+      node.querySelector("#sv").textContent = place.my_review ? "تعديل التقييم" : "نشر التقييم";
+    } else {
+      node.querySelector("#st").remove();
+      node.querySelector('[data-fill="commentfield"]').remove();
+      node.querySelector("#e").remove();
+      node.querySelector("#sv").remove();
+    }
 
     const reviews = place.review_list.length
       ? place.review_list.map(r => `<div class="rev"><div class="row"><span class="av">${esc((r.username || "?")[0].toUpperCase())}</span><div><b>${esc(r.username)}</b><div class="mute row" style="gap:6px">${stars(r.stars)}</div></div></div>${r.comment ? `<p style="margin-top:6px">${esc(r.comment)}</p>` : ""}</div>`).join("")
       : emptyBox("لسه مفيش تقييمات. كن أول واحد يقيّم المكان ده.", "edit");
+    node.querySelector('[data-fill="reviews"]').innerHTML = reviews;
 
-    mount(shell("#/search", `<a href="javascript:history.back()" class="mute row" style="margin-bottom:12px;width:max-content">${ICON.back.replace("<svg", '<svg style="transform:scaleX(-1)"')}رجوع</a>
-    <div class="detail"><div>
-      <div class="gallery"><div class="gmain">${place.image ? `<img alt="${esc(place.name)}" src="${esc(place.image)}" onerror="${IMGERR}">` : `<span class="ph-empty">${ICON.pin}</span>`}</div></div>
-      <div class="card" style="margin-top:6px">
-        <span class="mute">${esc(place.type_ar)} · ${esc(place.city_ar)}</span>
-        <h1 style="font-size:1.45rem">${esc(place.name)}</h1>
-        <div class="mute">${esc(place.address)}</div>
-        <div class="row" style="margin:10px 0">${rt(place)}<span class="mute">${reviewCount(place)}</span></div>
-        <div class="row">${place.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-        <div class="row" style="margin-top:16px">${place.maps_url ? `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(place.maps_url)}">${ICON.pin}افتح في خرائط جوجل</a>` : ""}<button class="btn ghost" id="sh">${ICON.edit}مشاركة</button></div>
-      </div>
-    </div>
-    <div>
-      <div class="card"><h2 style="font-size:1.05rem;margin-bottom:10px">${place.my_review ? "تقييمك" : "أضف تقييمك"}</h2>${reviewForm}</div>
-      <h2 style="font-size:1.05rem;margin:22px 0 10px">آراء مستخدمي قيم (${place.review_list.length})</h2>
-      <div class="card">${reviews}</div>
-    </div></div>`));
+    mount(shell("#/search", node));
 
     $("#sh").onclick = async () => {
       try {
