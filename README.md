@@ -1,4 +1,4 @@
-#QAYYEM
+# QAYYEM
 موقع لتقييم المطاعم والكافيهات في مدن مصر.
 Backend: FastAPI + SQLite. Frontend: HTML, CSS, JavaScript.
 
@@ -14,7 +14,7 @@ python -m uvicorn app.main:app --port 8000
 ```
 
 البحث في خرائط جوجل محتاج مفتاح Scrappa في ملف `scrappa.key.txt` ( تمت اضافه مفتاح للاختبار ) 
-من غير مفتاح، الموقع شغال عادي والبحث بيدور في الأماكن المحفوظة بس.
+من غير مفتاح، الموقع شغال عادي والبحث بيدور في الأماكن المحفوظة في داتابيز بس.
 
 ## Screenshots
 ![Home page](docs/screenshots/01-home.png)
