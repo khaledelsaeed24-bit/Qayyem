@@ -1,6 +1,14 @@
 # QAYYEM
-موقع لتقييم المطاعم والكافيهات في مدن مصر.
+
 Backend: FastAPI + SQLite. Frontend: HTML, CSS, JavaScript.
+
+موقع لتقييم المطاعم والكافيهات في مدن مصر.
+
+
+البحث في خرائط جوجل محتاج مفتاح Scrappa في ملف `scrappa.key.txt` ( تمت اضافه مفتاح للاختبار ) 
+من غير مفتاح، الموقع شغال عادي والبحث بيدور في الأماكن المحفوظة في داتابيز بس.
+
+
 
 ## How to run?
 
@@ -12,9 +20,6 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m uvicorn app.main:app --port 8000
 ```
-
-البحث في خرائط جوجل محتاج مفتاح Scrappa في ملف `scrappa.key.txt` ( تمت اضافه مفتاح للاختبار ) 
-من غير مفتاح، الموقع شغال عادي والبحث بيدور في الأماكن المحفوظة في داتابيز بس.
 
 ## Screenshots
 ![Home page](docs/screenshots/01-home.png)
