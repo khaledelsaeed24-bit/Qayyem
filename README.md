@@ -1,11 +1,10 @@
-# قيم - النسخة 20
-
+#QAYYEM
 موقع لتقييم المطاعم والكافيهات في مدن مصر.
-الباك إند FastAPI + SQLite، والواجهة HTML و CSS و JavaScript عادي.
+Backend: FastAPI + SQLite. Frontend: HTML, CSS, JavaScript.
 
-## التشغيل
+## How to run?
 
-محتاج بايثون 3.10 أو أحدث. من فولدر المشروع في CMD أو PowerShell:
+Requires Python 3.10+. From the project folder in CMD:
 
 ```bat
 python -m venv .venv
@@ -14,20 +13,10 @@ pip install -r requirements.txt
 python -m uvicorn app.main:app --port 8000
 ```
 
-بعدها افتح `http://localhost:8000`.
+البحث في خرائط جوجل محتاج مفتاح Scrappa في ملف `scrappa.key.txt` ( تمت اضافه مفتاح للاختبار ) 
+من غير مفتاح، الموقع شغال عادي والبحث بيدور في الأماكن المحفوظة بس.
 
-(أو دوس دبل كليك على `run.bat` بعد ما البيئة والمكتبات يبقوا جاهزين.)
-
-قاعدة البيانات `qayyem.db` موجودة جوه المشروع وفيها 678 مكان في 20 مدينة، فالموقع بيفتح ببيانات جاهزة على طول.
-
-لو السيرفر قفل على طول، شغّل الأمر من CMD بدل الدبل كليك عشان تشوف رسالة الخطأ.
-ولو ظهر `address already in use` يبقى فيه حاجة تانية شغالة على بورت 8000، غيّر الرقم في آخر الأمر.
-
-البحث في خرائط جوجل محتاج مفتاح Scrappa في ملف `scrappa.key.txt` أو في متغير `SCRAPPA_API_KEY`.
-من غير مفتاح، الموقع شغال عادي والبحث بيدوّر في الأماكن المحفوظة بس.
-
-## صور من الموقع
-
+## Screenshots
 ![Home page](docs/screenshots/01-home.png)
 Home: top-rated places in the selected city, with city and type filters.
 
