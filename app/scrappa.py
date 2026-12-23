@@ -1,8 +1,4 @@
-"""
-Scrappa: الخدمة اللي بنجيب منها أماكن خرائط جوجل.
-كل نداء بـ كريدت واحدة، فمش بننادي إلا لما المستخدم يبحث عن حاجة مش موجودة عندنا.
-المفتاح بيتقرا من SCRAPPA_API_KEY أو من ملف scrappa.key.txt جنب run.bat.
-"""
+
 
 import json
 import os
@@ -13,7 +9,6 @@ URL = "https://scrappa.co/api/maps/"
 
 
 def key():
-    """بترجّع مفتاح Scrappa، أو نص فاضي لو مفيش مفتاح."""
     api_key = os.environ.get("SCRAPPA_API_KEY", "").strip()
     if api_key:
         return api_key
@@ -24,8 +19,6 @@ def key():
 
 
 def call(path, **params):
-    """نداء واحد لـ Scrappa، وبترجّع ليستة النتايج (items).
-    path بيبقى simple-search، واللغة عربي والدولة مصر."""
     params["hl"] = "ar"
     params["gl"] = "eg"
     url = URL + path + "?" + urllib.parse.urlencode(params)

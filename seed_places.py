@@ -1,25 +1,9 @@
-"""
-سكربت منفصل، مش جزء من كود الموقع.
-شغلته: يملا الداتابيز بمطاعم وكافيهات حقيقية من خرائط جوجل (Scrappa)، عشان الموقع يبدأ وفيه أماكن.
-
-كل كلمة بحث = كريدت واحدة في Scrappa، فالسكربت بيقولك قبل ما يصرف كام كريدت بالظبط.
-الجداول زي الـ ERD بالحرف: بيكتب في place و place_tag بس، ومن غير أي ريفيوهات جوجل.
-
-طريقة التشغيل من فولدر المشروع:
-
-    python seed_places.py --all           # كل مدن الموقع اللي لسه فاضية، وبيقولك الكريدت الأول
-    python seed_places.py                 # المدن اللي في CITIES_TO_FILL تحت
-    python seed_places.py mansoura cairo  # مدن تانية بالكود بتاعها
-    python seed_places.py --if-empty      # يملا بس لو الداتابيز فاضية (ده اللي run.bat بيعمله)
-    python seed_places.py --refresh       # يجيب تاني لكل مدينة عندها أماكن، وبيحدّث عدد تقييمات جوجل
-"""
 
 import sys
 
 from app import scrappa
 from app.main import CITIES, db, google_places  # استيراد app.main بيعمل الجداول لو مش موجودة
 
-# المدن اللي بنملاها، وكلمتين بحث لكل مدينة (يعني كريدتين لكل مدينة)
 CITIES_TO_FILL = ['cairo', 'giza', 'alexandria', 'mansoura', 'tanta', 'zagazig', 'damietta',
  'portsaid', 'ismailia', 'suez', 'hurghada', 'sharm', 'luxor', 'aswan',
  'assiut', 'fayoum', 'minya', 'shebin', 'banha', 'kafr']
@@ -34,7 +18,6 @@ def count_places(con, city=None):
 
 
 def fill_city(con, city):
-    """بنجيب كلمات البحث للمدينة، وبنحفظ اللي ينفع، وبترجّع عدد اللي اتحفظ."""
     saved = 0
     for q in QUERIES:
         try:
@@ -50,7 +33,6 @@ def main():
     refresh = "--refresh" in args
     fill_all = "--all" in args
 
-    # --all يعني كل مدن الموقع. غير كده المدن اللي كتبتها، أو CITIES_TO_FILL
     if fill_all:
         cities = list(CITIES)
     else:
@@ -68,7 +50,6 @@ def main():
         print("حط المفتاح في ملف scrappa.key.txt جنب run.bat، أو في متغير SCRAPPA_API_KEY.")
         return
 
-    # الأول بنعرف مين هيتجاب ومين مش هيتصرف عليه، ونحسب الكريدت قبل أي نداء
     pending = []
     skipped = 0
     for city in cities:
